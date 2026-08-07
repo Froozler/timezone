@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ORBITAL // TIME</title>
+  <meta name="theme-color" content="#030508" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <style>
+    :root {
+      --bg-space: #030508;
+      --card-bg: rgba(9, 13, 20, 0.88);
+      --text-main: #f0f6fc;
+      --text-dim: #64748b;
+      --green-led: #10b981;
+      --green-glow: rgba(16, 185, 129, 0.6);
+      --red-led: #f43f5e;
+      --red-glow: rgba(244, 63, 94, 0.6);
+      --hud-accent: #00f2fe;
+      
+      /* Continent Accent Palette */
+      --continent-oceania: #00f2fe;
+      --continent-north-america: #ec4899;
+      --continent-south-america: #10b981;
+      --continent-europe: #f59e0b;
+      --continent-asia: #8b5cf6;
+      --continent-africa: #f97316;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-space);
+      background-image: 
+        radial-gradient(1px 1px at 20px 30px, rgba(255,255,255,0.35), rgba(0,0,0,0)),
+        radial-gradient(1px 1px at 60px 80px, rgba(255,255,255,0.2), rgba(0,0,0,0)),
+        radial-gradient(1px 1px at 110px 40px, rgba(255,255,255,0.25), rgba(0,0,0,0));
+      background-repeat: repeat;
+      background-size: 150px 150px;
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) 10px;
+      position: relative;
+    }
+
+    /* Ambient Shooting Star Sky */
+    .sky-container {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .shooting-star {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100px;
+      height: 2px;
+      background: linear-gradient(-45deg, rgba(255, 255, 255, 0.9), rgba(0, 242, 254, 0));
+      filter: drop-shadow(0 0 6px rgba(0, 242, 254, 0.8));
+      transform: rotate(-45deg);
+      opacity: 0;
+    }
+
+    .shooting-star:nth-child(1) {
+      top: 15%;
+      left: 85%;
+      animation: shoot 7s infinite ease-in-out;
+      animation-delay: 1s;
+    }
+
+    .shooting-star:nth-child(2) {
+      top: 35%;
+      left: 65%;
+      animation: shoot 9s infinite ease-in-out;
+      animation-delay: 4s;
+    }
+
+    .shooting-star:nth-child(3) {
+      top: 5%;
+      left: 45%;
+      animation: shoot 11s infinite ease-in-out;
+      animation-delay: 7s;
+    }
+
+    @keyframes shoot {
+      0% {
+        transform: rotate(-45deg) translateX(0);
+        opacity: 0;
+      }
+      5% {
+        opacity: 1;
+      }
+      15% {
+        transform: rotate(-45deg) translateX(-350px);
+        opacity: 0;
+      }
+      100% {
+        transform: rotate(-45deg) translateX(-350px);
+        opacity: 0;
+      }
+    }
+
+    /* 2x2 Zero-Scroll Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card {
+      --accent: var(--continent-oceania);
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: 
+        inset 0 0 20px rgba(0, 0, 0, 0.6),
+        0 0 12px -4px var(--accent);
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    /* Continent Corner Accent */
+    .card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 22px;
+      height: 22px;
+      border-top: 2px solid var(--accent);
+      border-right: 2px solid var(--accent);
+      border-top-right-radius: 16px;
+      pointer-events: none;
+      transition: border-color 0.4s ease;
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      justify-content: space-between;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      width: 100%;
+    }
+
+    /* Dropdown Location Selector */
+    .location-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    select.location-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: clamp(0.78rem, 3.1vw, 0.98rem);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      padding-right: 18px;
+      cursor: pointer;
+      outline: none;
+      width: 100%;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    select.location-select option {
+      background: #090d14;
+      color: #f0f6fc;
+      font-size: 0.85rem;
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 2px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      font-size: 0.55rem;
+      color: var(--text-dim);
+    }
+
+    /* Central Time + Orbit Section */
+    .card-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: auto 0;
+      width: 100%;
+    }
+
+    /* Orbital Day/Night Arc Tracker */
+    .orbit-container {
+      position: relative;
+      width: 110px;
+      height: 26px;
+      margin-bottom: 2px;
+    }
+
+    .orbit-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .orbit-path {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.12);
+      stroke-width: 1.5;
+      stroke-dasharray: 2 3;
+    }
+
+    .horizon-line {
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 1;
+    }
+
+    /* Sensor & Time Display */
+    .sensor-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .led {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .led.green {
+      background-color: var(--green-led);
+      box-shadow: 0 0 10px var(--green-glow);
+      animation: pulse-green 2s infinite;
+    }
+
+    .led.red {
+      background-color: var(--red-led);
+      box-shadow: 0 0 10px var(--red-glow);
+      opacity: 0.9;
+    }
+
+    @keyframes pulse-green {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.5; }
+    }
+
+    .status-text {
+      font-family: monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .time-display {
+      font-size: clamp(1.8rem, 7vw, 2.8rem);
+      font-weight: 200;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.15);
+    }
+
+    /* Bottom Metadata Footer */
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: monospace;
+      font-size: 0.62rem;
+      color: var(--text-dim);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 6px;
+    }
+
+    .offset-badge {
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 2px 5px;
+      border-radius: 3px;
+      transition: color 0.4s ease;
+    }
+
+    /* Bottom HUD Time-Warp Slider Bar */
+    .warp-controller {
+      position: relative;
+      z-index: 2;
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: rgba(9, 13, 20, 0.92);
+      border: 1px solid rgba(0, 242, 254, 0.22);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.6);
+      flex-shrink: 0;
+    }
+
+    .warp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .warp-label {
+      font-family: monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: var(--hud-accent);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .reset-btn {
+      font-family: monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      color: var(--text-main);
+      background: rgba(0, 242, 254, 0.12);
+      border: 1px solid var(--hud-accent);
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .reset-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .reset-btn:active {
+      background: rgba(0, 242, 254, 0.3);
+    }
+
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slider-limit {
+      font-family: monospace;
+      font-size: 0.62rem;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 3px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #00f2fe;
+      cursor: pointer;
+      box-shadow: 0 0 12px #00f2fe;
+      border: 2px solid #ffffff;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #00f2fe;
+      cursor: pointer;
+      box-shadow: 0 0 12px #00f2fe;
+      border: 2px solid #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Shooting Star Field -->
+  <div class="sky-container">
+    <div class="shooting-star"></div>
+    <div class="shooting-star"></div>
+    <div class="shooting-star"></div>
+  </div>
+
+  <main class="grid" id="clockGrid"></main>
+
+  <!-- Bottom HUD Time Warp Slider -->
+  <footer class="warp-controller">
+    <div class="warp-header">
+      <span class="warp-label" id="warpStatus">LIVE // SYNC</span>
+      <button class="reset-btn" id="resetBtn">RESET TO LIVE</button>
+    </div>
+    <div class="slider-container">
+      <span class="slider-limit">-12H</span>
+      <input type="range" id="timeSlider" min="-12" max="12" step="1" value="0" />
+      <span class="slider-limit">+12H</span>
+    </div>
+  </footer>
+
+  <script>
+    // Sorted chronologically from GMT-11:00 to GMT+14:00
+    const ALL_ZONES = [
+      { gmt: "GMT-11:00", tz: "Pacific/Pago_Pago", continent: "oceania", capitals: "Pago Pago • Alofi" },
+      { gmt: "GMT-10:00", tz: "Pacific/Honolulu", continent: "oceania", capitals: "Honolulu • Papeete • Avarua" },
+      { gmt: "GMT-09:00", tz: "America/Anchorage", continent: "north-america", capitals: "Anchorage • Juneau" },
+      { gmt: "GMT-08:00", tz: "America/Los_Angeles", continent: "north-america", capitals: "Los Angeles • Vancouver • Tijuana" },
+      { gmt: "GMT-08:00", tz: "Pacific/Pitcairn", continent: "oceania", capitals: "Adamstown" },
+      { gmt: "GMT-07:00", tz: "America/Denver", continent: "north-america", capitals: "Denver • Edmonton • Phoenix • Hermosillo" },
+      { gmt: "GMT-06:00", tz: "America/Mexico_City", continent: "north-america", capitals: "Mexico City • Chicago • Guatemala City • San Salvador • Tegucigalpa • Managua • San José • Belmopan" },
+      { gmt: "GMT-05:00", tz: "America/New_York", continent: "north-america", capitals: "Washington D.C. • Ottawa • Nassau" },
+      { gmt: "GMT-05:00", tz: "America/Bogota", continent: "south-america", capitals: "Bogotá • Lima • Quito • Kingston • Havana • Port-au-Prince • Panama City" },
+      { gmt: "GMT-04:00", tz: "America/Asuncion", continent: "south-america", capitals: "Asunción • Santiago • La Paz • Caracas • Georgetown • Santo Domingo • San Juan • Port of Spain • Bridgetown • Castries • Roseau • St. George's • Kingstown • St. John's • Basseterre" },
+      { gmt: "GMT-03:30", tz: "America/St_Johns", continent: "north-america", capitals: "St. John's" },
+      { gmt: "GMT-03:00", tz: "America/Argentina/Buenos_Aires", continent: "south-america", capitals: "Buenos Aires • Brasília • Montevideo • Paramaribo • Cayenne • Stanley" },
+      { gmt: "GMT-02:00", tz: "America/Godthab", continent: "north-america", capitals: "Nuuk" },
+      { gmt: "GMT-01:00", tz: "Atlantic/Cape_Verde", continent: "africa", capitals: "Praia • Ponta Delgada" },
+      { gmt: "GMT+00:00", tz: "Europe/London", continent: "europe", capitals: "London • Dublin • Lisbon • Reykjavik • Accra • Dakar • Abidjan • Bamako • Conakry • Freetown • Monrovia • Nouakchott • Ouagadougou • Banjul • Lomé • Bissau • São Tomé" },
+      { gmt: "GMT+01:00", tz: "Europe/Paris", continent: "europe", capitals: "Paris • Berlin • Madrid • Rome • Amsterdam • Brussels • Vienna • Bern • Stockholm • Oslo • Copenhagen • Warsaw • Prague • Budapest • Belgrade • Bratislava • Ljubljana • Zagreb • Sarajevo • Skopje • Tirana • Podgorica • Valletta • Andorra la Vella • Luxembourg • Monaco • San Marino • Vaduz • Algiers • Tunis • Abuja • Kinshasa • Luanda • Yaoundé • Brazzaville • Libreville • Porto-Novo • Niamey • N'Djamena • Bangui • Malabo" },
+      { gmt: "GMT+02:00", tz: "Europe/Athens", continent: "europe", capitals: "Athens • Helsinki • Kyiv • Bucharest • Sofia • Riga • Tallinn • Vilnius • Chisinau • Cairo • Pretoria • Cape Town • Harare • Lusaka • Lilongwe • Maputo • Gaborone • Windhoek • Maseru • Mbabane • Tripoli • Khartoum • Juba • Kigali • Bujumbura • Jerusalem • Beirut • Amman • Damascus • Nicosia" },
+      { gmt: "GMT+03:00", tz: "Asia/Riyadh", continent: "asia", capitals: "Moscow • Minsk • Istanbul • Riyadh • Baghdad • Doha • Kuwait City • Manama • Sana'a • Nairobi • Addis Ababa • Kampala • Dar es Salaam • Mogadishu • Djibouti • Asmara • Antananarivo • Moroni • Victoria" },
+      { gmt: "GMT+03:30", tz: "Asia/Tehran", continent: "asia", capitals: "Tehran" },
+      { gmt: "GMT+04:00", tz: "Asia/Dubai", continent: "asia", capitals: "Dubai • Abu Dhabi • Muscat • Baku • Tbilisi • Yerevan • Port Louis" },
+      { gmt: "GMT+04:30", tz: "Asia/Kabul", continent: "asia", capitals: "Kabul" },
+      { gmt: "GMT+05:00", tz: "Asia/Karachi", continent: "asia", capitals: "Islamabad • Tashkent • Ashgabat • Dushanbe • Malé" },
+      { gmt: "GMT+05:30", tz: "Asia/Kolkata", continent: "asia", capitals: "New Delhi • Colombo" },
+      { gmt: "GMT+05:45", tz: "Asia/Kathmandu", continent: "asia", capitals: "Kathmandu" },
+      { gmt: "GMT+06:00", tz: "Asia/Dhaka", continent: "asia", capitals: "Dhaka • Astana • Bishkek • Thimphu" },
+      { gmt: "GMT+06:30", tz: "Asia/Yangon", continent: "asia", capitals: "Yangon • Cocos Islands" },
+      { gmt: "GMT+07:00", tz: "Asia/Bangkok", continent: "asia", capitals: "Bangkok • Jakarta • Hanoi • Phnom Penh • Vientiane" },
+      { gmt: "GMT+08:00", tz: "Asia/Singapore", continent: "asia", capitals: "Beijing • Singapore • Kuala Lumpur • Manila • Taipei • Ulaanbaatar • Bandar Seri Begawan • Dili" },
+      { gmt: "GMT+09:00", tz: "Asia/Tokyo", continent: "asia", capitals: "Tokyo • Seoul • Pyongyang • Koror • Dili" },
+      { gmt: "GMT+09:30", tz: "Australia/Adelaide", continent: "oceania", capitals: "Adelaide • Darwin" },
+      { gmt: "GMT+10:00", tz: "Australia/Melbourne", continent: "oceania", capitals: "Melbourne • Canberra • Sydney • Port Moresby • Hagåtña • Saipan" },
+      { gmt: "GMT+11:00", tz: "Pacific/Noumea", continent: "oceania", capitals: "Honiara • Port Vila • Nouméa • Palikir" },
+      { gmt: "GMT+12:00", tz: "Pacific/Auckland", continent: "oceania", capitals: "Auckland • Wellington • Suva • Funafuti • Tarawa • Majuro • Yaren" },
+      { gmt: "GMT+13:00", tz: "Pacific/Tongatapu", continent: "oceania", capitals: "Nuku'alofa • Apia • Fakaofo" },
+      { gmt: "GMT+14:00", tz: "Pacific/Kiritimati", continent: "oceania", capitals: "Kiritimati" }
+    ];
+
+    const DEFAULT_SLOTS = [
+      ALL_ZONES.find(z => z.tz === "Pacific/Auckland"),
+      ALL_ZONES.find(z => z.tz === "Australia/Melbourne"),
+      ALL_ZONES.find(z => z.tz === "America/Asuncion"),
+      ALL_ZONES.find(z => z.tz === "Europe/London")
+    ];
+
+    const grid = document.getElementById("clockGrid");
+    const slider = document.getElementById("timeSlider");
+    const warpStatus = document.getElementById("warpStatus");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function initCards() {
+      DEFAULT_SLOTS.forEach((slot, index) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.id = `card-${index}`;
+
+        const optionsHtml = ALL_ZONES.map(z => 
+          `<option value="${z.tz}" data-continent="${z.continent}" ${z.tz === slot.tz ? "selected" : ""}>${z.capitals}</option>`
+        ).join("");
+
+        card.innerHTML = `
+          <div class="card-content">
+            <div class="card-top">
+              <div class="location-wrapper">
+                <select class="location-select" data-index="${index}">
+                  ${optionsHtml}
+                </select>
+                <span class="select-arrow">▼</span>
+              </div>
+            </div>
+
+            <div class="card-center">
+              <div class="orbit-container">
+                <svg class="orbit-svg" viewBox="0 0 120 32">
+                  <line x1="10" y1="26" x2="110" y2="26" class="horizon-line" />
+                  <path d="M 15 26 Q 60 -4 105 26" class="orbit-path" />
+                  <circle id="celestial-body-${index}" r="4" cx="15" cy="26" fill="#00f2fe" />
+                  <text id="celestial-icon-${index}" x="15" y="16" font-size="8" text-anchor="middle" fill="#fff"></text>
+                </svg>
+              </div>
+
+              <div class="sensor-wrapper">
+                <span class="led" id="led-${index}"></span>
+                <span class="status-text" id="status-text-${index}">--</span>
+              </div>
+              <div class="time-display" id="time-${index}">--:--</div>
+            </div>
+
+            <div class="card-bottom">
+              <span id="date-${index}">---</span>
+              <span class="offset-badge" id="offset-${index}">--</span>
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      document.querySelectorAll(".location-select").forEach(select => {
+        select.addEventListener("change", () => updateClocks());
+      });
+
+      slider.addEventListener("input", () => updateClocks());
+      resetBtn.addEventListener("click", () => {
+        slider.value = 0;
+        updateClocks();
+      });
+    }
+
+    function getOrbitPoint(progress) {
+      const t = Math.max(0, Math.min(1, progress));
+      const x = Math.pow(1 - t, 2) * 15 + 2 * (1 - t) * t * 60 + Math.pow(t, 2) * 105;
+      const y = Math.pow(1 - t, 2) * 26 + 2 * (1 - t) * t * (-4) + Math.pow(t, 2) * 26;
+      return { x, y };
+    }
+
+    function updateClocks() {
+      const offsetHours = parseInt(slider.value, 10);
+      const now = new Date(Date.now() + offsetHours * 3600 * 1000);
+
+      // HUD Warp Status Text & Reset Button Visibility
+      if (offsetHours === 0) {
+        warpStatus.textContent = "LIVE // SYNC";
+        warpStatus.style.color = "#00f2fe";
+        resetBtn.classList.remove("visible");
+      } else {
+        const sign = offsetHours > 0 ? "+" : "";
+        warpStatus.textContent = `WARP: ${sign}${offsetHours} HRS`;
+        warpStatus.style.color = "#ec4899";
+        resetBtn.classList.add("visible");
+      }
+
+      document.querySelectorAll(".location-select").forEach((select, index) => {
+        const tz = select.value;
+        const card = document.getElementById(`card-${index}`);
+        const selectedOption = select.options[select.selectedIndex];
+        const continent = selectedOption.getAttribute("data-continent") || "oceania";
+
+        // Dynamic continent border styling
+        card.style.setProperty("--accent", `var(--continent-${continent})`);
+
+        // Time / Date formatting
+        const timeFmt = new Intl.DateTimeFormat("en-GB", {
+          timeZone: tz,
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        });
+
+        const dateFmt = new Intl.DateTimeFormat("en-US", {
+          timeZone: tz,
+          weekday: "short",
+          month: "short",
+          day: "numeric"
+        });
+
+        const hourFmt = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "numeric", hour12: false });
+        const minFmt = new Intl.DateTimeFormat("en-GB", { timeZone: tz, minute: "numeric" });
+        
+        const hour = parseInt(hourFmt.format(now), 10);
+        const minute = parseInt(minFmt.format(now), 10);
+        const totalMinutes = hour * 60 + minute;
+
+        document.getElementById(`time-${index}`).textContent = timeFmt.format(now);
+        document.getElementById(`date-${index}`).textContent = dateFmt.format(now).toUpperCase();
+
+        // Awake / Asleep LED Tracker (Awake: 07:00 to 22:59)
+        const led = document.getElementById(`led-${index}`);
+        const statusText = document.getElementById(`status-text-${index}`);
+        const isAwake = hour >= 7 && hour < 23;
+
+        if (isAwake) {
+          led.className = "led green";
+          statusText.textContent = "AWAKE";
+          statusText.style.color = "#10b981";
+        } else {
+          led.className = "led red";
+          statusText.textContent = "ASLEEP";
+          statusText.style.color = "#f43f5e";
+        }
+
+        // HUD Orbital Sun/Moon Tracker (Day: 06:00 to 18:00)
+        const isDaytime = hour >= 6 && hour < 18;
+        let progress = 0;
+
+        if (isDaytime) {
+          progress = (totalMinutes - 360) / 720;
+        } else {
+          const nightMinutes = totalMinutes >= 1080 ? (totalMinutes - 1080) : (totalMinutes + 360);
+          progress = nightMinutes / 720;
+        }
+
+        const point = getOrbitPoint(progress);
+        const bodyDot = document.getElementById(`celestial-body-${index}`);
+        const bodyIcon = document.getElementById(`celestial-icon-${index}`);
+
+        bodyDot.setAttribute("cx", point.x);
+        bodyDot.setAttribute("cy", point.y);
+        bodyDot.setAttribute("fill", isDaytime ? "#f59e0b" : "#8b5cf6");
+
+        bodyIcon.setAttribute("x", point.x);
+        bodyIcon.setAttribute("y", point.y - 7);
+        bodyIcon.textContent = isDaytime ? "☀" : "🌙";
+
+        // Timezone Offset Badge
+        const tzString = now.toLocaleTimeString("en-us", { timeZoneName: "shortOffset", timeZone: tz });
+        const offsetMatch = tzString.split(" ").pop();
+        document.getElementById(`offset-${index}`).textContent = offsetMatch || "UTC";
+      });
+    }
+
+    initCards();
+    updateClocks();
+    setInterval(updateClocks, 1000);
+  </script>
+</body>
+</html>
