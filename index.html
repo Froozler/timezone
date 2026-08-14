@@ -20,7 +20,7 @@
       --hud-accent: #00f2fe;
       
       /* Continent Accent Palette */
-      --continent-oceania: #00f2fe;       /* Light Blue / Cyan */
+      --continent-oceania: #00f2fe;       /* Cyan */
       --continent-australia: #f97316;     /* Neon Orange */
       --continent-north-america: #ec4899; /* Magenta */
       --continent-south-america: #10b981; /* Emerald */
@@ -40,10 +40,9 @@
     body {
       background-color: var(--bg-space);
       background-image: 
-        radial-gradient(1px 1px at 20px 30px, rgba(255,255,255,0.35), rgba(0,0,0,0)),
-        radial-gradient(1px 1px at 60px 80px, rgba(255,255,255,0.2), rgba(0,0,0,0)),
-        radial-gradient(1px 1px at 110px 40px, rgba(255,255,255,0.25), rgba(0,0,0,0));
-      background-repeat: repeat;
+        radial-gradient(1px 1px at 20px 30px, rgba(255,255,255,0.25), rgba(0,0,0,0)),
+        radial-gradient(1px 1px at 60px 80px, rgba(255,255,255,0.15), rgba(0,0,0,0)),
+        radial-gradient(1px 1px at 110px 40px, rgba(255,255,255,0.2), rgba(0,0,0,0));
       background-size: 150px 150px;
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
@@ -54,6 +53,19 @@
       flex-direction: column;
       padding: max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom)) 12px;
       position: relative;
+    }
+
+    /* Ambient HUD Grid Lines */
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: 
+        linear-gradient(rgba(0, 242, 254, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 242, 254, 0.03) 1px, transparent 1px);
+      background-size: 20px 20px;
+      pointer-events: none;
+      z-index: 0;
     }
 
     /* Ambient Shooting Star Sky */
@@ -87,7 +99,7 @@
       15%, 100% { transform: rotate(-45deg) translateX(-350px); opacity: 0; }
     }
 
-    /* 2x2 Zero-Scroll Grid */
+    /* --- 2x2 CLOCK GRID --- */
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -104,7 +116,7 @@
       position: relative;
       background: var(--card-bg);
       border: 1px solid var(--accent);
-      border-radius: 18px;
+      border-radius: 16px;
       padding: 14px;
       display: flex;
       flex-direction: column;
@@ -121,11 +133,11 @@
       position: absolute;
       top: 0;
       right: 0;
-      width: 24px;
-      height: 24px;
+      width: 20px;
+      height: 20px;
       border-top: 2px solid var(--accent);
       border-right: 2px solid var(--accent);
-      border-top-right-radius: 18px;
+      border-top-right-radius: 16px;
       pointer-events: none;
       transition: border-color 0.4s ease;
     }
@@ -139,22 +151,22 @@
       justify-content: space-between;
     }
 
-    /* Invisible Dropdown Over Custom Text Layout */
+    /* Dropdown Location Selector */
     .location-wrapper {
       position: relative;
       width: 100%;
     }
 
     .location-display {
-      font-size: clamp(0.82rem, 3.3vw, 1.02rem);
+      font-size: clamp(0.85rem, 3.5vw, 1.05rem);
       font-weight: 600;
       letter-spacing: 0.01em;
       color: var(--text-main);
-      padding-right: 18px;
+      padding-right: 14px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      pointer-events: none; /* Let touches pass through to invisible select */
+      pointer-events: none;
     }
 
     select.location-select {
@@ -177,7 +189,7 @@
 
     .select-arrow {
       position: absolute;
-      right: 2px;
+      right: 0;
       top: 50%;
       transform: translateY(-50%);
       pointer-events: none;
@@ -185,7 +197,7 @@
       color: var(--text-dim);
     }
 
-    /* Central Time + HUD Telemetry Section */
+    /* Telemetry & Time Section */
     .card-center {
       display: flex;
       flex-direction: column;
@@ -193,7 +205,7 @@
       justify-content: center;
       margin: auto 0;
       width: 100%;
-      gap: 6px;
+      gap: 4px;
     }
 
     .telemetry-bar {
@@ -201,26 +213,25 @@
       justify-content: space-between;
       align-items: center;
       width: 100%;
-      padding: 0 4px;
+      padding: 0 2px;
     }
 
-    /* Sensor & Weather Display */
     .sensor-wrapper, .weather-box {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .weather-box {
       font-family: monospace;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: rgba(255, 255, 255, 0.85);
     }
 
     .led {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       flex-shrink: 0;
     }
@@ -234,7 +245,6 @@
     .led.red {
       background-color: var(--red-led);
       box-shadow: 0 0 10px var(--red-glow);
-      opacity: 0.9;
     }
 
     @keyframes pulse-green {
@@ -244,14 +254,14 @@
 
     .status-text {
       font-family: monospace;
-      font-size: 0.6rem;
-      letter-spacing: 0.12em;
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       font-weight: 700;
     }
 
     .time-display {
-      font-size: clamp(2rem, 8vw, 3.2rem);
+      font-size: clamp(2.2rem, 9vw, 3.2rem);
       font-weight: 200;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
@@ -260,7 +270,7 @@
       text-shadow: 0 0 20px rgba(255, 255, 255, 0.15);
     }
 
-    /* Bottom Metadata Footer */
+    /* Bottom Date Stack */
     .card-bottom {
       display: flex;
       justify-content: space-between;
@@ -272,12 +282,12 @@
     .date-stack {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
     }
 
     .date-primary {
       font-family: monospace;
-      font-size: 0.7rem;
+      font-size: 0.75rem;
       font-weight: 700;
       color: var(--text-main);
       text-transform: uppercase;
@@ -286,7 +296,7 @@
 
     .date-secondary {
       font-family: monospace;
-      font-size: 0.55rem;
+      font-size: 0.6rem;
       color: var(--text-dim);
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -301,16 +311,16 @@
       border-radius: 4px;
       font-family: monospace;
       font-size: 0.64rem;
-      white-space: nowrap; /* Forces onto single line */
+      white-space: nowrap;
       flex-shrink: 0;
       transition: color 0.4s ease;
     }
 
-    /* Bottom HUD Time-Warp Slider Bar */
+    /* --- SLIDER HUD BAR --- */
     .warp-controller {
       position: relative;
       z-index: 2;
-      margin-top: 10px;
+      margin-top: 12px;
       padding: 12px 14px;
       background: rgba(9, 13, 20, 0.92);
       border: 1px solid rgba(0, 242, 254, 0.22);
@@ -339,7 +349,7 @@
 
     .reset-btn {
       font-family: monospace;
-      font-size: 0.6rem;
+      font-size: 0.58rem;
       letter-spacing: 0.1em;
       color: var(--text-main);
       background: rgba(0, 242, 254, 0.12);
@@ -353,14 +363,8 @@
       transition: opacity 0.2s ease, background 0.2s ease;
     }
 
-    .reset-btn.visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .reset-btn:active {
-      background: rgba(0, 242, 254, 0.3);
-    }
+    .reset-btn.visible { opacity: 1; pointer-events: auto; }
+    .reset-btn:active { background: rgba(0, 242, 254, 0.3); }
 
     .slider-container {
       display: flex;
@@ -370,7 +374,7 @@
 
     .slider-limit {
       font-family: monospace;
-      font-size: 0.62rem;
+      font-size: 0.58rem;
       color: var(--text-dim);
       font-weight: 600;
       white-space: nowrap;
@@ -389,26 +393,46 @@
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       background: #00f2fe;
       cursor: pointer;
       box-shadow: 0 0 12px #00f2fe;
       border: 2px solid #ffffff;
     }
+
+    /* --- SUBTLE PENSIVE / MOTIVATIONAL BOTTOM TEXT --- */
+    #reflection-container {
+      margin-top: 14px;
+      padding: 0 10px;
+      text-align: center;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    .reflection-text {
+      font-size: 0.72rem;
+      color: rgba(148, 163, 184, 0.85); /* Dimmed Slate */
+      line-height: 1.5;
+      font-style: italic;
+      text-wrap: balance;
+    }
   </style>
 </head>
 <body>
 
+  <!-- Background Ambience -->
   <div class="sky-container">
     <div class="shooting-star"></div>
     <div class="shooting-star"></div>
     <div class="shooting-star"></div>
   </div>
 
+  <!-- CLOCK GRID -->
   <main class="grid" id="clockGrid"></main>
 
+  <!-- TIME WARP SLIDER -->
   <footer class="warp-controller">
     <div class="warp-header">
       <span class="warp-label" id="warpStatus">LIVE // SYNC</span>
@@ -420,6 +444,11 @@
       <span class="slider-limit">+24H</span>
     </div>
   </footer>
+
+  <!-- SUBTLE BOTTOM REFLECTION / MOTIVATION -->
+  <div id="reflection-container">
+    <div class="reflection-text" id="dailyReflection">Connecting...</div>
+  </div>
 
   <script>
     const ALL_ZONES = [
@@ -472,7 +501,7 @@
     const warpStatus = document.getElementById("warpStatus");
     const resetBtn = document.getElementById("resetBtn");
     
-    // Store hourly arrays to support forecast warping
+    // Store 3-day hourly arrays to support forecast predictive warping
     const weatherCache = {};
 
     function getWxGraphic(code, isDaytime) {
@@ -488,7 +517,40 @@
       return "🌪️";
     }
 
-    // Fetches 3 days of hourly forecast data for predictive warping
+    // Fetches a daily pensive/motivational thought, synced universally by Day of the Year
+    async function fetchDailyReflection() {
+      const reflectEl = document.getElementById('dailyReflection');
+      try {
+        const now = new Date();
+        const start = new Date(Date.UTC(now.getUTCFullYear(), 0, 0));
+        const diff = now - start;
+        const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24));
+        
+        // DummyJSON has 145 motivational quotes. Deterministic loop guarantees 1 global quote per day.
+        const quoteId = (dayOfYear % 145) + 1;
+        
+        const res = await fetch(`https://dummyjson.com/quotes/${quoteId}`);
+        const data = await res.json();
+        
+        if (data && data.quote) {
+          reflectEl.innerHTML = `"${data.quote}" <br><span style="font-size: 0.8em; opacity: 0.7;">— ${data.author}</span>`;
+        } else {
+          throw new Error("No payload");
+        }
+      } catch (e) {
+        // Fallback robust local database if offline
+        const questions = [
+          "What is something you’ve learned recently that changed your perspective?",
+          "If you could give your younger self one piece of advice, what would it be?",
+          "What does a truly 'perfect' day look like to you?",
+          "What is a small thing that always brings you unexpected joy?",
+          "How has your definition of success changed over the last five years?"
+        ];
+        const day = new Date().getUTCDate() % questions.length;
+        reflectEl.textContent = questions[day];
+      }
+    }
+
     async function updateWeather(tz, lat, lon) {
       if (weatherCache[tz]) return;
       try {
@@ -597,11 +659,12 @@
         const tz = select.value;
         const card = document.getElementById(`card-${index}`);
         const selectedOption = select.options[select.selectedIndex];
+        
+        // Setup Card Continent Colors
         const continent = selectedOption.getAttribute("data-continent") || "oceania";
-
         card.style.setProperty("--accent", `var(--continent-${continent})`);
 
-        // Formatters
+        // Local Time Formatters
         const timeFmt = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false });
         const ddmmmFmt = new Intl.DateTimeFormat("en-GB", { timeZone: tz, day: "2-digit", month: "short" });
         const dayFmt = new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "long" });
@@ -610,11 +673,11 @@
         const hour = parseInt(hourFmt.format(now), 10);
         document.getElementById(`time-${index}`).textContent = timeFmt.format(now);
         
-        // Reversed Date Stack: Day on top (primary), Dd mmm on bottom (secondary)
+        // Date Flipping: Primary = Day string, Secondary = Dd mmm
         document.getElementById(`date-primary-${index}`).textContent = dayFmt.format(now).toUpperCase();
         document.getElementById(`date-secondary-${index}`).textContent = ddmmmFmt.format(now).toUpperCase();
 
-        // Awake / Asleep logic
+        // Awake / Asleep LED logic
         const led = document.getElementById(`led-${index}`);
         const statusText = document.getElementById(`status-text-${index}`);
         const isAwake = hour >= 7 && hour < 23;
@@ -638,7 +701,6 @@
             let closestIdx = 0;
             let minDiff = Infinity;
             
-            // Find closest hourly forecast to the warped timeframe
             for (let i = 0; i < times.length; i++) {
                 const diff = Math.abs(times[i] - targetUnixSec);
                 if (diff < minDiff) {
@@ -668,6 +730,8 @@
       });
     }
 
+    // Initialize layout and daily pull
+    fetchDailyReflection();
     initCards();
     updateClocks();
     setInterval(updateClocks, 1000);
